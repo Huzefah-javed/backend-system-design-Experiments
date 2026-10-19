@@ -1,6 +1,5 @@
 import { product } from "../../adapter/product.adaptors.js";
 import { client, hoyKeyTime } from "../../configs/redis.config.js";
-import { AppError } from "../../utils/custom.error.js";
 
 export async function getFilterProductService({
   category,
@@ -8,7 +7,6 @@ export async function getFilterProductService({
   sortBy,
   minPrice,
   maxPrice,
-  userIp,
 }) {
   let filterQuery = {};
   let sort = {};
@@ -45,49 +43,57 @@ export async function getFilterProductService({
     redisKey += `sortBy=asc`;
   }
 
-  let data = await client.get(redisKey);
-  if (data) return JSON.parse(data);
+  let isHighlyReqItem =
+    redisKey.includes("Computers") || redisKey.includes("Beauty");
 
-  let isLock = await client.set(`lock:${redisKey}`, "lock", {
-    NX: true,
-    EX: hoyKeyTime / 2,
-  });
+  if (isHighlyReqItem) {
+    let data = await client.get(redisKey);
+    if (data) return JSON.parse(data);
 
-  let trip = true;
-
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-  const redisTripper = async (trip) => {
-    if (trip) {
-      let val = await client.get(`lock:${redisKey}`);
-      if (val === "unLock") return true;
-      return null;
-    } else {
-      isLock = await client.set(`lock:${redisKey}`, "lock", {
-        NX: true,
-        EX: hoyKeyTime / 2,
-      });
-    }
-  };
-
-  while (isLock === null) {
-    await sleep(50);
-    let res = await redisTripper(trip);
-    if (res) break;
-    trip = !trip;
-  }
-
-  data = await client.get(redisKey);
-  if (data) return JSON.parse(data);
-
-  console.log("Heading toward db");
-  let result;
-  try {
-    result = await product.getFilterProduct({ filterQuery, sort });
-    await client.set(redisKey, JSON.stringify(result), { EX: hoyKeyTime });
-    await client.set(`lock:${redisKey}`, "unLock", {
+    let isLock = await client.set(`lock:${redisKey}`, "lock", {
       NX: true,
       EX: hoyKeyTime / 2,
     });
+
+    let trip = true;
+
+    const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+    const redisTripper = async (trip) => {
+      if (trip) {
+        let val = await client.get(`lock:${redisKey}`);
+        if (val === "unLock") return true;
+        return null;
+      } else {
+        isLock = await client.set(`lock:${redisKey}`, "lock", {
+          NX: true,
+          EX: hoyKeyTime / 2,
+        });
+      }
+    };
+
+    while (isLock === null) {
+      await sleep(50);
+      let res = await redisTripper(trip);
+      if (res) break;
+      trip = !trip;
+    }
+
+    data = await client.get(redisKey);
+    if (data) return JSON.parse(data);
+
+    console.log("Heading toward db");
+  }
+
+  let result;
+  try {
+    result = await product.getFilterProduct({ filterQuery, sort });
+    if (isHighlyReqItem)
+      await client.set(redisKey, JSON.stringify(result), { EX: hoyKeyTime });
+    if (isHighlyReqItem)
+      await client.set(`lock:${redisKey}`, "unLock", {
+        NX: true,
+        EX: hoyKeyTime / 2,
+      });
     return result;
   } catch (error) {
     await client.del(`lock:${redisKey}`);
