@@ -1,5 +1,4 @@
 import jwt from "jsonwebtoken";
-import { assignJWTCookie } from "../jwt/cookie.jwt.js";
 import { isUserStillLogin } from "../utils/IsUserStillLogin.js";
 
 export async function cookieVerification(req, res, next) {
