@@ -1,12 +1,15 @@
+import mongoose from "mongoose";
 import { Sessions } from "../models/login.sessions.js";
 import User from "../models/user.models.js";
 
 export const isUserStillLogin = async (token) => {
-  const { userId, id } = token;
+  const { id, sessionId } = token;
+  const userId = new mongoose.Types.ObjectId(id);
+  const [res1, res2] = await Promise.all([
+    Sessions.findOne({ _id: sessionId, userId }),
+    User.findById(userId, " name, email, role"),
+  ]);
+  if (!res1 || !res2) return { success: false };
 
-  const res = await Sessions.findById(id);
-  if (!res) return { success: false };
-  const data = User.findById(userId, "id, name, email, role");
-
-  return { success: true, data };
+  return { success: true, data:{...res2, sessionId} };
 };

@@ -5,11 +5,11 @@ export const createOrderService = async (userId, orderData) => {
   const { items, shippingAddress } = orderData;
 
   if (!items || items.length === 0) {
-    throw new AppError("Order must contain at least one product");
+    throw new AppError("Order must contain at least one product", 400);
   }
 
   if (!shippingAddress) {
-    throw new AppError("Shipping address is required");
+    throw new AppError("Shipping address is required", 400);
   }
 
   const order = await orderAdaptor.create({

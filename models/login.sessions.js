@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const loginSessionsSchema = new mongoose.Schema({
   userId: {
-    type: Number,
+    type: mongoose.Schema.Types.ObjectId,
     required: true,
   },
   role: {
