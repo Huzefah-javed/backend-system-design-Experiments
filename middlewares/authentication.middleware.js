@@ -9,10 +9,10 @@ export async function cookieVerification(req, res, next) {
 
   if (jwtCookie && sessionalCookie) {
     const token = jwt.verify(jwtCookie, process.env.JWT_SECRET);
+    console.log("The token: ", token);
     req.user = token;
     return next();
   } else if (!jwtCookie && sessionalCookie) {
-    console.log("goes down the ground");
     const token = jwt.verify(sessionalCookie, process.env.JWT_SECRET);
     console.log(token);
     const response = await isUserStillLogin(token);

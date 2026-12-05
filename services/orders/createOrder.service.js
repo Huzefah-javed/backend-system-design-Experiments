@@ -20,6 +20,5 @@ export const createOrderService = async (userId, orderData) => {
     status: "pending",
     paymentStatus: "pending",
   });
-
   return order;
 };
