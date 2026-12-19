@@ -1,4 +1,5 @@
 import { client, redisConnect } from "../configs/redis.config.js";
+import { sendEmail } from "../utils/sendEmail.js";
 
 async function emailWorker() {
   await redisConnect();
@@ -8,9 +9,7 @@ async function emailWorker() {
 
       const emailData = JSON.parse(job.element);
 
-      // await sendEmail(emailData);
-      console.log(emailData);
-      console.log(`Email sent to ${emailData.email}`);
+      await sendEmail(emailData);
     } catch (err) {
       console.error("Worker error:", err);
     }
