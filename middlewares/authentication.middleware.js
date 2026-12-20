@@ -16,7 +16,7 @@ export async function cookieVerification(req, res, next) {
     const token = jwt.verify(sessionalCookie, process.env.JWT_SECRET);
     const response = await isUserStillLogin(token);
     if (response.success) {
-      const { id, name, email, role, sessionId } = response.data;
+      const { _id: id, name, email, role, sessionId } = response.data;
       assignJWTCookie({ id, name, email, role }, res);
       req.user = { id, name, email, role };
       return next();
