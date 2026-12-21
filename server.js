@@ -19,7 +19,10 @@ app.use(error);
 
 await dbConnects();
 await redisConnect();
+
 fork("./workers/email.worker.js");
+fork("./workers/notification.worker.js");
+fork("./workers/outbox.polling.worker.js");
 
 app.listen(process.env.PORT, () => {
   console.log("server runs....", process.env.PORT);

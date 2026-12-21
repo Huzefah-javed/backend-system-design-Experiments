@@ -49,9 +49,9 @@ const outboxSchema = new mongoose.Schema(
   },
 );
 
-outboxSchema.index({ status: 1 });
+outboxSchema.index({ userId: 1 });
 outboxSchema.index({ type: 1 });
-outboxSchema.index({ status: 1, type: 1, createdAt: 1 });
+outboxSchema.index({ status: 1, createdAt: 1 });
 
 outboxSchema.pre("validate", function () {
   if (this.type === "notification") {

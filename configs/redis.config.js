@@ -9,4 +9,5 @@ export async function redisConnect() {
 }
 
 export const oneDayInSecs = 24 * 60 * 60;
+export const idempotent_ms = 30 * 60 * 1000;
 export const hoyKeyTime = 30;

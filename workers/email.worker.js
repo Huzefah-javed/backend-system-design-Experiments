@@ -5,11 +5,9 @@ async function emailWorker() {
   await redisConnect();
   while (true) {
     try {
-      const job = await client.brPop("EmailQueue", 0);
-
-      const emailData = JSON.parse(job.element);
-
-      await sendEmail(emailData);
+      const email = await client.brPop("emailQueue", 0);
+      console.log("email ", email);
+      await sendEmail(email);
     } catch (err) {
       console.error("Worker error:", err);
     }
