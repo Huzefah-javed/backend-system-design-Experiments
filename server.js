@@ -20,8 +20,12 @@ app.use(error);
 await dbConnects();
 await redisConnect();
 
-fork("./workers/email.worker.js");
-fork("./workers/notification.worker.js");
+fork("./workers/general.worker.js", [], {
+  env: { ...process.env, workerName: "worker1" },
+});
+fork("./workers/general.worker.js", [], {
+  env: { ...process.env, workerName: "worker2" },
+});
 fork("./workers/outbox.polling.worker.js");
 
 app.listen(process.env.PORT, () => {
